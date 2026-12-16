@@ -255,7 +255,7 @@ function renderGame(keepInput) {
   let stage;
   if (counting) stage = `<div class="count" data-c="${counting}">${counting}</div><div class="hint">Say it together…</div>`;
   else if (!last) stage = `<div class="hint"><b style="color:var(--text);font-size:17px">Round 1: any word</b><br>Type a word in secret. All words show at once.</div>`;
-  else stage = `<div class="groups">${groupsHTML(last.words, names, last.win, p.need)}</div>`
+  else stage = `<div class="groups${groupWords(last.words).length > 4 ? " many" : ""}">${groupsHTML(last.words, names, last.win, p.need)}</div>`
     + (won ? `<div class="result win">Same word in ${plural(p.trail.length, "round")}!</div>${bestTxt ? `<div class="muted small">${bestTxt}</div>` : ""}`
       : `<div class="hint">Now one word that links these.</div>`);
   // ---- who is in
@@ -285,7 +285,7 @@ function renderGame(keepInput) {
   $("#v-play").innerHTML = `<div class="game">
     <div class="topbar"><span class="rnd">Round<b>${p.round}</b></span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need" title="How many must say the same word">${p.need} of ${nP} match</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="stage" aria-live="polite">${stage}</div>
-    <div class="who-row">${who}</div>
+    <div class="who-row${nP > 4 ? " many" : ""}">${who}</div>
     ${say}
     <div class="say-err" role="alert">${esc(err)}</div>
     <div class="trail-wrap"><div class="row"><span class="label grow">Trail</span>${bestTxt && !won ? `<span class="muted small">${bestTxt}</span>` : ""}</div><div class="trail">${trailHTML(p, upto)}</div></div>
@@ -401,7 +401,7 @@ function boot() {
       game: "same-word", log: LOG, elo: false, draws: false,
       modes: { friends: { name: "One phone" }, online: { name: "Online" } },
       achievements: [
-        { id: "first", title: "Same wavelength", desc: "Match a word for the first time", test: (c) => c.stats.games >= 1 },
+        { id: "first", title: "In sync", desc: "Match a word for the first time", test: (c) => c.stats.games >= 1 },
         { id: "quick", title: "Mind meld", desc: "Match in 3 rounds or fewer", test: (c) => !!c.last && c.last.extra.rounds <= 3 },
         { id: "crowd", title: "Crowd", desc: "Match with 6 or more players", test: (c) => !!c.last && c.last.extra.players >= 6 },
       ],
