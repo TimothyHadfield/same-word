@@ -35,7 +35,10 @@ async function run(tag, engine, ctxOpt) {
     await page.click("[data-act=uncover]"); await page.fill("#word", "sand"); await shot("2-typing"); await page.click("[data-act=lock]");
     await page.waitForSelector(".stage .count"); await shot("3-count");
     ok(true, `${tag}: 3-2-1 before the reveal`);
-    await page.waitForSelector(".stage .grp"); await page.waitForTimeout(500);
+    ok((await page.textContent(".rnd b")) === "1", `${tag}: the top bar still says round 1 during the 3-2-1 (no spoiler)`);
+    await page.waitForSelector(".stage .grp");
+    ok(!(await page.$(".trail .tr")), `${tag}: the trail waits until the cards are turned`);
+    await page.waitForSelector("[data-act=uncover]"); await page.waitForTimeout(200);
     ok((await page.locator(".stage .grp").count()) === 4, `${tag}: four words shown`);
     await shot("4-reveal"); ok(await fits(), `${tag}: reveal fits, no scroll`);
     await page.reload(); await page.waitForFunction(() => window.SameWord);
@@ -43,16 +46,32 @@ async function run(tag, engine, ctxOpt) {
     await page.click("[data-act=uncover]"); await page.fill("#word", "Beaches"); await page.click("[data-act=lock]");
     ok(/Already said/.test(await page.textContent(".say-err")), `${tag}: Beaches refused (beach was said)`);
     await page.fill("#word", "Snowman"); await page.click("[data-act=lock]");
-    await word("snow man"); await word("sandcastle"); await word("SNOWMAN!");
+    await word("snow man"); await word("sandcastle"); await word("ice");
+    await page.waitForSelector(".stage .near", { timeout: 8000 });
+    ok(/So close! 2 of 3/.test(await page.textContent(".stage")), `${tag}: 2 of the 3 needed: "So close! 2 of 3"`);
+    await shot("4b-close");
+    await word("frosty"); await word("Frosty"); await word("melt"); await word("FROSTY!");
+    await page.waitForSelector(".stage .count");
+    ok((await page.textContent(".rnd b")) === "3", `${tag}: counting the winning round shows round 3`);
+    ok(!(await page.$("[data-act=again]")), `${tag}: no Play again until the cards are turned`);
     await page.waitForSelector(".stage .result.win", { timeout: 8000 });
-    ok(/Same word in 2 rounds/.test(await page.textContent(".stage")), `${tag}: 3 of 4 said snowman: win in 2 rounds`);
+    ok(/Same word in 3 rounds/.test(await page.textContent(".stage")), `${tag}: 3 of 4 said frosty: win in 3 rounds`);
     ok(/×3/.test(await page.textContent(".trail")), `${tag}: the trail marks the match`);
+    ok(!(await page.$(".newbest")), `${tag}: the first win isn't a "New best"`);
     await page.waitForTimeout(900); await shot("5-win"); ok(await fits(), `${tag}: win fits, no scroll`);
+    await page.evaluate(() => { window.__shared = null; navigator.share = (d) => { window.__shared = d.text; return Promise.resolve(); }; });
+    await page.click("[data-act=share]");
+    const sh = await page.evaluate(() => window.__shared);
+    ok(/^Same Word: 3 of 4 matched in 3 rounds\n1\. beach/.test(sh || "") && /3\. frosty ×3 · melt/.test(sh || ""), `${tag}: Share sends the trail ${JSON.stringify(sh)}`);
     const rec = await page.evaluate(() => Profile.log().at(-1));
-    ok(rec && rec.r === "w" && rec.sc === 2 && rec.m === "friends", `${tag}: game log has the win ${JSON.stringify(rec)}`);
+    ok(rec && rec.r === "w" && rec.sc === 3 && rec.m === "friends", `${tag}: game log has the win ${JSON.stringify(rec)}`);
     await page.click("[data-act=again]");
-    ok(/Best: 2 rounds/.test(await page.textContent(".trail-wrap")), `${tag}: play again keeps the best`);
-    await page.click("#tabs [data-tab=settings]"); await page.click("[data-act=quit]");
+    ok(/Best: 3 rounds/.test(await page.textContent(".trail-wrap")), `${tag}: play again keeps the best`);
+    await word("apple"); await word("Apples"); await word("apple"); await word("pear");
+    await page.waitForSelector(".stage .result.win", { timeout: 8000 });
+    ok(/New best!/.test(await page.textContent(".stage")), `${tag}: 1 round beats 3: "New best!"`);
+    await page.waitForTimeout(900); await shot("5b-newbest");
+    await page.click("#tabs [data-tab=settings]"); await page.click("#v-settings [data-act=quit]");
     // 8 players, long names
     for (let k = 0; k < 4; k++) await page.click("[data-step=players][data-d='1']");
     ok(/7 of 8 must/.test(await page.textContent("#v-play")), `${tag}: 8 players: 7 must match`);
@@ -63,10 +82,10 @@ async function run(tag, engine, ctxOpt) {
     await page.click("[data-act=local]");
     const long = ["supercalifragilistic", "antidisestablishment", "pneumonoultramicrosc", "a b c d e f g h i j k", "hippopotomonstrosesq", "floccinaucinihilipil", "honorificabilitudini", "x"];
     for (const w of long) await word(w);
-    await page.waitForSelector(".stage .grp"); await page.waitForTimeout(700);
+    await page.waitForSelector(".stage .grp"); await page.waitForSelector("[data-act=uncover]", { timeout: 8000 }); await page.waitForTimeout(200);
     await shot("7-reveal8"); ok(await fits(), `${tag}: 8 long words fit, no scroll`);
     ok(await onScreen("[data-act=uncover]"), `${tag}: the next button is still on screen with 8 players`);
-  } catch (e) { ok(false, `${tag}: ${String(e.message).split("\n")[0]}`); await shot("x-fail"); }
+  } catch (e) { ok(false, `${tag}: ${String(e.message).split("\n").slice(0, 9).join(" | ")}`); await shot("x-fail"); }
   ok(!errs.length, `${tag}: no page errors ${errs.slice(0, 2).join(" | ")}`);
   await b.close();
 }

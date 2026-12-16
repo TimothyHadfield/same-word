@@ -22,7 +22,12 @@ const M = [
   ["js/game.mjs", 'locked: s.people.map((i) => s.words[i] != null)', 'locked: s.words', "words leak to the public view"],
   ["js/game.mjs", 'return s.people.filter((i) => s.words[i] == null);', 'return s.people;', "a locked word can change"],
   ["js/game.mjs", "seats[i].kind !== \"computer\" && ", "", "computer seats play"],
-];
+  ["js/table.mjs", "counting ? Math.max(1, p.trail.length) : p.round", "p.round", "top bar spoils the result during the 3-2-1"],
+  ["js/table.mjs", "top >= 2 && top === need - 1", "top === need - 1", "no match at all called a near miss"],
+  ["js/table.mjs", "prev != null && rounds < prev", "prev == null || rounds < prev", "first win called a new best"],
+  ["js/table.mjs", "prev != null && rounds < prev", "prev != null && rounds <= prev", "a tie called a new best"],
+  ["js/table.mjs", 'if (!p.won || !p.trail.length) return "";', "", "share before a win"],
+  ["js/table.mjs", "Math.min(420,", "Math.min(70,", "reveal too fast to feel"],];
 let caught = 0;
 for (const [file, from, to, what] of M) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sw-mut-"));
@@ -31,7 +36,7 @@ for (const [file, from, to, what] of M) {
   const f = path.join(tmp, file), src = fs.readFileSync(f, "utf8");
   if (!src.includes(from)) { console.log("MISSING  " + what); fs.rmSync(tmp, { recursive: true, force: true }); continue; }
   fs.writeFileSync(f, src.replace(from, to));
-  const r = spawnSync(process.execPath, ["--test", "tests/words.test.mjs", "tests/game.test.mjs"], { cwd: tmp, encoding: "utf8" });
+  const r = spawnSync(process.execPath, ["--test", "tests/words.test.mjs", "tests/game.test.mjs", "tests/table.test.mjs"], { cwd: tmp, encoding: "utf8" });
   const ok = r.status !== 0; if (ok) caught++;
   console.log((ok ? "caught   " : "MISSED   ") + what);
   fs.rmSync(tmp, { recursive: true, force: true });
