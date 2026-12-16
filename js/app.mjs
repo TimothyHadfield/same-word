@@ -5,7 +5,7 @@ import { game, MIN_PLAYERS, MAX_PLAYERS } from "./game.mjs";
 import { wordKey, needFor, wordProblem, groupWords, cleanWord, MAX_LEN } from "./words.mjs";
 
 const FX = window.FX, Profile = window.Profile;
-const ONLINE_URL = "./online.js?v=e6cebf84";   // node _online/tools/stamp.mjs
+const ONLINE_URL = "./online.js?v=9e5f984d";   // node _online/tools/stamp.mjs
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clamp = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
@@ -85,7 +85,7 @@ async function netGo(kind) {
   const name = (($("#netName") || {}).value || "").trim().slice(0, 12) || (Profile && Profile.name) || "Player";
   settings.netName = name; saveSettings();
   const code = (($("#netCode") || {}).value || "").trim().toUpperCase();
-  if (kind === "join" && code.length !== 5) { NET.msg = "Room codes have 5 letters."; renderPlay(); return; }
+  if (kind === "join" && !/^([0-9]{2}|[A-Z0-9]{4,8})$/.test(code.replace(/[^A-Z0-9]/g, ""))) { NET.msg = "Type the room code."; renderPlay(); return; }
   NET.busy = true; NET.msg = ""; renderPlay();
   let r;
   try {
@@ -97,6 +97,15 @@ async function netGo(kind) {
   NET.busy = false;
   if (!r.ok) NET.msg = r.message || "That didn't work. Try again.";
   renderPlay();
+}
+// "Find players" (shared kit): lists rooms waiting for players; a tap types the code and presses Join.
+// Wired the first time the online form shows (online.js loads then; Firebase only when it's used).
+let findWired = false;
+function wireFind() {
+  if (findWired) return;
+  findWired = true;
+  import(ONLINE_URL).then((m) => m.findPlayers({ online: loadNet, code: "#netCode", join: '[data-act="netjoin"]', create: '[data-act="netcreate"]' }))
+    .catch(() => { findWired = false; });
 }
 async function netAct(a) {
   if (!NET.room) return;
@@ -228,6 +237,7 @@ function renderOnlineHome() {
       <button class="btn small ghost" data-act="home">Back</button>`;
   }
   $("#v-play").innerHTML = `<div class="setup"><div class="hero"><img src="icon.svg" alt=""><h1>Same Word</h1></div>${body}</div>`;
+  if ($("#netCode")) wireFind();
 }
 
 // ------------------------------------------------------------------ the table
