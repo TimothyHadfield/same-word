@@ -2,7 +2,7 @@
 // node tests/two-browsers.mjs <url> [outDir] [--engine webkit|chromium]
 // Host makes a room, a friend joins with the code, the host sets "2 of 2", starts; round 1 two different
 // words (checks the friend's word is not on the host's screen before the reveal), round 2 the same word
-// -> both phones show the win; "Play again" starts a fresh game on both; the host then closes the room.
+// -> both phones show the win; "Play again" starts a fresh game on both; the host then leaves (the kit's expiry sweeps the room).
 import { createRequire } from "node:module"; import path from "node:path"; import os from "node:os"; import fs from "node:fs";
 const require = createRequire(import.meta.url);
 const pw = require(path.join(os.homedir(), ".claude/tools/node_modules/playwright"));
