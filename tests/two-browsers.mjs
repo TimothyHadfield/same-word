@@ -21,7 +21,7 @@ let code = "";
 try {
   await H.page.click("[data-act=online]"); await H.page.fill("#netName", "Hosty"); await H.page.click("[data-act=netcreate]");
   await H.page.waitForSelector("#netCodeShow"); code = (await H.page.textContent("#netCodeShow")).trim();
-  ok(/^[A-Z2-9]{5}$/.test(code), "room made, code " + code);
+  ok(/^(\d{2}|[A-Z2-9]{5})$/.test(code), "room made, code " + code);
   await F.page.click("[data-act=online]"); await F.page.fill("#netName", "Frendo"); await F.page.fill("#netCode", code.toLowerCase()); await F.page.click("[data-act=netjoin]");
   await H.page.waitForFunction(() => /Frendo/.test(document.querySelector(".net-people").textContent));
   ok(true, "the friend shows in the host's lobby");

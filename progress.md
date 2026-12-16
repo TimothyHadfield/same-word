@@ -1,7 +1,7 @@
 # Same Word: progress
 
 ## START HERE
-Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/same-word-brief-2026-12-16.md`. **Live, build 2** (Settings shows "Build 2"); code commit `6361c70`.
+Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/same-word-brief-2026-12-16.md`. **Live, build 4** (Settings shows "Build 4"); code commit `518623c` (polish pass, review in `docs/review-2026-12-16.md`).
 
 - Live: https://timothyhadfield.github.io/same-word/ (repo TimothyHadfield/same-word, Pages from main / root)
 - Tim's words: `direction.md`. File map and rules for working here: `CLAUDE.md`.
@@ -12,9 +12,16 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/same-wor
 - **Online** (main way): Make a room → 5-letter code → friends join on their own phones (2–8). Lobby shows the code, who is in, "N of M must match" with −/+ for the host, Start. Shared `_online` kit, Firestore `th-board-games`, gameId `same-word`; the room's turn timeout is off (`turnTimeoutSec: 0`), so nobody's seat is handed to a computer for being slow. A seat the kit hands to a computer (the person left) sits out its rounds. Words stay in each player's private doc until the reveal.
 - **One phone**: players 2–8 with names, "Match" stepper. "Pass to Ana" cover; only the tapped player's word box shows; after everyone locks in, the 3-2-1 and the reveal.
 - **Table**: round, "3 of 4 match" chip, the latest reveal big (matching words grouped, the winning group green, other repeats blue with ×N), who has locked in, the whole trail (newest first), "Best: N rounds" for the group (stored per set of names on the device; online also per room). Win → "Same word in N rounds!", confetti, Play again (same players) or Done.
+- **Polish (build 4, `js/table.mjs`):** no spoilers during the 3-2-1 (top bar keeps the round being revealed; trail, Best, Play again wait); cards turn over one at a time with a flip sound (`revealStep`: 420 ms, quicker for many, ~2 s max), the match turns green last; "So close! 2 of 3" when one short; "New best!" (fewer rounds than the group's best on this device, not on the first win) with the "big" celebration; Share button after a win (Web Share, else clipboard) with the whole trail; home tagline.
 - Game log (`_profile` kit, game id `same-word`, co-op: `par: false`, score = rounds, low is good), 3 achievements. PWA kit (offline one-phone play, update pill). Sound kit. House look from Yacht.
 
-## Checks run (2026-12-16)
+## Checks run (2026-12-16, build 4)
+- `npm test`: 18 pass (5 new in `tests/table.test.mjs`, seen failing on stubs first). `node tools/mutation-check.mjs`: 25 of 25 caught (6 new).
+- `node tests/local-ui.mjs`: all ok, 393 WebKit + 1280 Chromium, local; new checks: round 1 during the count, trail waits, "So close! 2 of 3", round 3 during the winning count, no Play again until turned, Share text, "New best!" on a 1-round win after a 3-round one. The new UI test failed against the old live build first (6 fails).
+- `node tests/two-browsers.mjs` on the LIVE build 4: all game checks ok on two phones; its "room code" check expected 5 letters (stale since the 2-digit codes) and was fixed in the test.
+- `node tools/pwa-check.mjs`: 18/18. Screenshots looked at: home, near miss, win, new best (393 and 1280).
+
+## Checks run (2026-12-16, build 2)
 - `npm test`: 13 pass (matching, plurals, need for 2–8, repeats, grouping/win, a 4-player game, host choice, computer seats, play again + best, 300 random games for secrecy/JSON/no stuck state).
 - `node tools/mutation-check.mjs`: 19 breaks, 19 caught (each test seen failing against broken code).
 - `node tests/local-ui.mjs <url>`: all ok, WebKit 393×659 and Chromium 1280×800, local server: cover hides the box, Ana's word hidden from Ben, 3-2-1, 4 words shown, reload keeps the game without counting again, "Beaches" refused after "beach", 3 of 4 snowman wins in 2 rounds, game log record, play again keeps the best, 8 players with long names/words: no page scroll, button on screen.
@@ -24,6 +31,7 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/same-wor
 
 ## NOT verified
 - A real iPhone (only Safari's engine headless); the iOS keyboard over the word box.
+- The iPhone share sheet itself (tests stub `navigator.share`); how the flip sounds feel at real volume; the reveal mid-animation was not screenshotted.
 - Online with 3+ phones, the host's −/+ in the lobby with 3+ people, a player leaving mid-game (seat sits out; only unit-tested), host hand-over.
 - Online free-quota cost per game was not measured with the kit's cost tool (one write per word + reveals; small).
 - Challenge games (`_profile`): not wired (see decisions).
@@ -34,6 +42,8 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/same-wor
 3. No challenge-game switch: it's a co-op game with no solo or computer mode, so "quitting is a loss" doesn't fit.
 4. Achievements: "In sync" (first match), "Mind meld" (match in 3 rounds or fewer), "Crowd" (match with 6+ players).
 5. Icon: two speech bubbles (blue and amber) on navy.
+6. Polish pass wording: tagline "Say a word at once. Link them until you match.", "So close! 2 of 3", "New best!", "Share".
+7. Reveal speed: one card every 0.42 s (faster with many players). Could be a setting if it feels slow.
 
 ## Standing instructions
 - No computer player. No commercial version's name, wording or look.
@@ -44,6 +54,8 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/same-wor
 - The parent folder is not a repo: run git only inside `Same_Word` (or its worktree).
 - The Edit/Write tools turned `̀`-style escapes in a regex into the real combining characters; accents are handled by `normalize("NFD")` + the a-z0-9 filter instead (mutation-checked).
 - The kit never marks a room "finished" (`isOver` is always false) so Play again works; a seat in `toAct` after a win that a computer plays answers "pass" (skip list), never "again".
+- The play view keeps a hidden "Done" button with `data-act=quit`; tests must click `#v-settings [data-act=quit]`.
+- `.grp` cards only animate while a reveal is in progress (`.groups.flip`); a redraw mid-reveal keeps its place with negative animation delays.
 - `tests/two-browsers.mjs` uses the real shared Firestore (a throwaway room, left at the end, swept by the kit's expiry). Don't loop it.
 
 ## Rejected

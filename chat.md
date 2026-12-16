@@ -5,3 +5,8 @@
 - Built rules + kit game, online rooms first (build 1, live 47102e0), then layout fixes for 8 players, UI/PWA tests (build 2, live 6361c70).
 - Verified: unit 13/13, mutation 19/19, local UI both widths, two phones on the live site, PWA 18/18.
 - Left for Tim: name, match rule default, no challenge switch, achievement names, icon (progress.md).
+
+## 2026-12-16 — polish pass (builder, brief `manager-data/briefs/minigames-polish-brief-2026-12-16.md`)
+- Played it headlessly, wrote `docs/review-2026-12-16.md`. Main find: the top bar gave the result away during the 3-2-1.
+- Built (build 4, live 518623c): no spoilers, card-by-card reveal, "So close!", "New best!", Share, home tagline. Logic in `js/table.mjs`.
+- Verified: unit 18/18, mutation 25/25, local UI both widths (failed on the old build first), two phones on live, PWA 18/18.
