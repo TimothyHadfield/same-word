@@ -1,7 +1,9 @@
 # Same Word: progress
 
 ## START HERE
-Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/same-word-brief-2026-12-16.md`. **Live, build 4** (Settings shows "Build 4"); code commit `518623c` (polish pass, review in `docs/review-2026-12-16.md`).
+Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/same-word-brief-2026-12-16.md`. **Live, build 5** (Settings shows "Build 5"); code commit `6b6b832` (in person + remote pass, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`). Build 4 = polish pass (`docs/review-2026-12-16.md`).
+- **Build 5:** home choices use the wording shared by all 8 mini games: big button **"Online: your own phones"** (note "apart or in the same room") and the one-phone section label **"Together: one phone"**; How to play says the same. Remote checked: online already needs nothing said out loud (words typed, shown on every phone), so no game change. One phone keeps its "Pass to Ana" cover per word (needed: words are secret until the reveal).
+- Checks build 5: `npm test` 18/18, `tests/local-ui.mjs` all ok locally (393 WebKit + 1280 Chromium, home with 8 long names fits), home screenshots looked at; LIVE `tests/two-browsers.mjs` all ok (17).
 
 - Live: https://timothyhadfield.github.io/same-word/ (repo TimothyHadfield/same-word, Pages from main / root)
 - Tim's words: `direction.md`. File map and rules for working here: `CLAUDE.md`.

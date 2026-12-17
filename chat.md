@@ -10,3 +10,6 @@
 - Played it headlessly, wrote `docs/review-2026-12-16.md`. Main find: the top bar gave the result away during the 3-2-1.
 - Built (build 4, live 518623c): no spoilers, card-by-card reveal, "So close!", "New best!", Share, home tagline. Logic in `js/table.mjs`.
 - Verified: unit 18/18, mutation 25/25, local UI both widths (failed on the old build first), two phones on live, PWA 18/18.
+
+## 2026-12-16 — in person + remote pass, build 5 (builder, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`)
+- Tim: "make each one supported so that you can play in person well and easily, but also a remot option". Checked both modes: online already needs no talking. Home wording now shared by all 8 mini games ("Online: your own phones" / "Together: one phone"). Live 6b6b832.
