@@ -221,8 +221,8 @@ function renderHome() {
   $("#v-play").innerHTML = `<div class="setup">
     <div class="hero"><img src="icon.svg" alt=""><h1>Same Word</h1></div>
     <p class="tag">Say a word at once. Link them until you match.</p>
-    <button class="btn big warm" data-act="online">Online<span class="sub">each on your own phone</span></button>
-    <div class="lbl-row"><span class="label">One phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
+    <button class="btn big warm" data-act="online">Online: your own phones<span class="sub">apart or in the same room</span></button>
+    <div class="lbl-row"><span class="label">Together: one phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="set-grid">
       <div class="stepper"><span>Players</span><div class="row"><button class="btn small" data-step="players" data-d="-1" aria-label="Fewer players" ${n <= MIN_PLAYERS ? "disabled" : ""}>−</button><b class="num">${n}</b><button class="btn small" data-step="players" data-d="1" aria-label="More players" ${n >= MAX_PLAYERS ? "disabled" : ""}>+</button></div></div>
       <div class="stepper"><span>Match</span><div class="row"><button class="btn small" data-step="need" data-d="-1" aria-label="Fewer must match" ${need <= 2 ? "disabled" : ""}>−</button><b class="num">${need}</b><button class="btn small" data-step="need" data-d="1" aria-label="More must match" ${need >= n ? "disabled" : ""}>+</button></div></div>
@@ -382,7 +382,7 @@ function openRules() {
     <p>Next round, everyone types one word that links the words just shown. Keep going until enough of you say the same word. You all win together, in as few rounds as you can.</p>
     <h4>How many must match</h4><p>Everyone but one, and at least 2: 2 players both, 3 players 2, 4 players 3, and so on. You can change it before you start.</p>
     <h4>Rules</h4><ul><li>No word may be said twice in one game.</li><li>Capitals, spaces, punctuation, accents and simple plurals (cat, cats) don't matter.</li><li>Nothing else counts as the same: snowman and snowmen are different.</li></ul>
-    <h4>Two ways to play</h4><p><b>Online:</b> one player makes a room, friends join with its code on their own phones. <b>One phone:</b> pass it round; each player types while the others look away.</p>`);
+    <h4>Two ways to play</h4><p><b>Online: your own phones.</b> One player makes a room, friends join with Find players or its code. Words are typed and shown on every phone, so it works apart too. <b>Together: one phone.</b> Pass it round; each player types while the others look away.</p>`);
 }
 
 // ------------------------------------------------------------------ tabs + events
