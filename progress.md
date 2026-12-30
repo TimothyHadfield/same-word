@@ -1,6 +1,12 @@
 # Same Word: progress
 
 ## START HERE
+**Live now: build 6 (2026-12-30), a fix from a new-user test.** Older build notes follow.
+- **Back button** (`js/back.mjs`, the same file in all 8 mini games): the phone's Back closes what is open one layer at a time (rules, My stats, Settings, the Online screen) and asks "Quit this game?" / "Leave the room?" instead of leaving the site. `wireBack()` in app.mjs lists the layers: a new panel needs a line there.
+- Letter tails (g, p, y) on the small button lines are no longer cut.
+- Checks: new `tests/back-ui.mjs` 36 (fails on build 5), `npm test`, mutation, `tests/local-ui.mjs`. Not run: the real-Firestore test; Back in a live room on two real phones.
+- **Tim's calls (plainest built):** the two questions' wording.
+
 Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/same-word-brief-2026-12-16.md`. **Live, build 5** (Settings shows "Build 5"); code commit `6b6b832` (in person + remote pass, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`). Build 4 = polish pass (`docs/review-2026-12-16.md`).
 - **Build 5:** home choices use the wording shared by all 8 mini games: big button **"Online: your own phones"** (note "apart or in the same room") and the one-phone section label **"Together: one phone"**; How to play says the same. Remote checked: online already needs nothing said out loud (words typed, shown on every phone), so no game change. One phone keeps its "Pass to Ana" cover per word (needed: words are secret until the reveal).
 - Checks build 5: `npm test` 18/18, `tests/local-ui.mjs` all ok locally (393 WebKit + 1280 Chromium, home with 8 long names fits), home screenshots looked at; LIVE `tests/two-browsers.mjs` all ok (17).
